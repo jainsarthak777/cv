@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Interactive CV – Sarthak Jain</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --accent: #c0392b;
+      --accent2: #e74c3c;
+      --dark: #111110;
+      --mid: #3a3935;
+      --muted: #6b6a64;
+      --rule: #e2e0d8;
+      --bg: #faf9f6;
+      --card: #ffffff;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--dark); }
+
+    /* ── Nav ── */
+    #header { background: rgba(255,255,255,.92); backdrop-filter: blur(12px); border-bottom: 1px solid var(--rule); }
+    .nav-link { transition: color .2s, transform .2s; }
+    .nav-link:hover, .nav-link.active { color: var(--accent); transform: translateY(-2px); }
+
+    /* ── Hero ── */
+    #hero {
+      background: linear-gradient(135deg, #111110 0%, #2d1a18 60%, #1a0d0b 100%);
+      min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      position: relative; overflow: hidden;
+    }
+    #hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse 80% 60% at 70% 40%, rgba(192,57,43,.18) 0%, transparent 70%);
+    }
+    .hero-grid {
+      position: absolute; inset: 0;
+      background-image: linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px),
+                        linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 1px);
+      background-size: 60px 60px;
+    }
+    .hero-tag {
+      display: inline-block;
+      font-family: 'DM Mono', monospace;
+      font-size: .65rem; letter-spacing: .18em; text-transform: uppercase;
+      color: var(--accent); background: rgba(192,57,43,.12);
+      border: 1px solid rgba(192,57,43,.3);
+      padding: 6px 16px; border-radius: 999px; margin-bottom: 1.5rem;
+    }
+    .hero-name {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(3.5rem, 10vw, 7rem);
+      color: #fff; line-height: 1; letter-spacing: -.02em; margin-bottom: 1rem;
+    }
+    .hero-name span { color: var(--accent2); }
+    .hero-sub { color: rgba(255,255,255,.55); font-size: clamp(.9rem, 2vw, 1.15rem); font-weight: 300; max-width: 520px; line-height: 1.7; }
+    .hero-btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 14px 28px; border-radius: 8px; font-weight: 500; font-size: .9rem;
+      text-decoration: none; transition: transform .15s, opacity .15s;
+    }
+    .hero-btn:hover { transform: translateY(-2px); opacity: .9; }
+    .hero-btn-primary { background: var(--accent); color: #fff; }
+    .hero-btn-outline { background: transparent; color: rgba(255,255,255,.8); border: 1px solid rgba(255,255,255,.2); }
+    .hero-stat { text-align: center; }
+    .hero-stat-num { font-family: 'DM Serif Display', serif; font-size: 2rem; color: #fff; }
+    .hero-stat-lbl { font-size: .72rem; font-family: 'DM Mono', monospace; letter-spacing: .1em; text-transform: uppercase; color: rgba(255,255,255,.4); margin-top: 2px; }
+    .hero-divider { width: 1px; height: 40px; background: rgba(255,255,255,.12); }
+
+    /* ── Section headings ── */
+    .section-tag {
+      font-family: 'DM Mono', monospace; font-size: .62rem; letter-spacing: .16em;
+      text-transform: uppercase; color: var(--accent);
+      display: inline-flex; align-items: center; gap: 10px; margin-bottom: 12px;
+    }
+    .section-tag::before { content: ''; width: 24px; height: 1px; background: var(--accent); }
+    .section-title { font-family: 'DM Serif Display', serif; font-size: clamp(2rem, 5vw, 3rem); color: var(--dark); }
+
+    /* ── Cards ── */
+    .card {
+      background: var(--card); border: 1px solid var(--rule); border-radius: 16px;
+      transition: transform .25s, box-shadow .25s;
+      box-shadow: 0 2px 8px rgba(0,0,0,.04);
+    }
+    .card:hover { transform: translateY(-6px); box-shadow: 0 16px 40px rgba(0,0,0,.1); }
+
+    /* ── Timeline ── */
+    .tl-line { position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; background: var(--rule); transform: translateX(-50%); }
+    .tl-dot { position: absolute; left: 50%; width: 14px; height: 14px; background: var(--accent); border: 3px solid var(--bg); border-radius: 50%; transform: translate(-50%, 6px); z-index: 1; }
+    .tl-type { font-family: 'DM Mono', monospace; font-size: .6rem; letter-spacing: .12em; text-transform: uppercase; }
+
+    /* ── Skill bar ── */
+    .skill-bar-track { background: #f0ede6; border-radius: 999px; height: 6px; overflow: hidden; }
+    .skill-bar-fill { height: 100%; border-radius: 999px; background: var(--accent); transition: width 1.2s cubic-bezier(.4,0,.2,1); width: 0; }
+
+    /* ── Chart container ── */
+    .chart-wrap { position: relative; width: 100%; height: 320px; }
+
+    /* ── Chat ── */
+    .chat-bubble {
+      position: fixed; bottom: 1.5rem; right: 1.5rem;
+      width: 56px; height: 56px; background: var(--accent); border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; z-index: 100;
+      box-shadow: 0 8px 24px rgba(192,57,43,.4);
+      transition: transform .2s;
+    }
+    .chat-bubble:hover { transform: scale(1.1); }
+    .chat-window {
+      position: fixed; bottom: 5.5rem; right: 1.5rem;
+      width: min(380px, calc(100vw - 3rem)); height: 420px;
+      background: #fff; border-radius: 16px; overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0,0,0,.14); z-index: 99;
+      display: flex; flex-direction: column;
+      animation: popUp .25s ease both;
+    }
+    @keyframes popUp { from { opacity:0; transform:translateY(12px) scale(.97); } to { opacity:1; transform:none; } }
+    .chat-head { background: var(--accent); color: #fff; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; font-weight: 500; }
+    .chat-body { flex: 1; overflow-y: auto; padding: 12px; background: #faf9f6; display: flex; flex-direction: column; gap: 8px; }
+    .msg { max-width: 82%; padding: 8px 12px; border-radius: 12px; font-size: .85rem; line-height: 1.5; }
+    .msg-user { background: #ede9e2; align-self: flex-end; }
+    .msg-bot { background: #fce8e6; align-self: flex-start; color: var(--dark); }
+    .chat-foot { padding: 10px 12px; border-top: 1px solid var(--rule); display: flex; gap: 8px; }
+    .chat-foot input { flex: 1; padding: 8px 12px; border: 1px solid var(--rule); border-radius: 8px; font-size: .85rem; font-family: 'DM Sans', sans-serif; outline: none; }
+    .chat-foot input:focus { border-color: var(--accent); }
+    .chat-foot button { background: var(--accent); color: #fff; border: none; border-radius: 8px; padding: 8px 14px; cursor: pointer; font-size: .85rem; }
+    .chip { display: inline-block; background: #fff; color: var(--accent); border: 1px solid #f0c4bc; padding: 4px 12px; border-radius: 999px; font-size: .78rem; cursor: pointer; transition: background .15s, color .15s; margin: 3px 2px; }
+    .chip:hover { background: var(--accent); color: #fff; }
+
+    /* ── Tags ── */
+    .badge { display: inline-block; background: #fce8e6; color: var(--accent); font-size: .72rem; font-family: 'DM Mono', monospace; padding: 4px 10px; border-radius: 6px; }
+
+    /* ── Scrollbar ── */
+    .chat-body::-webkit-scrollbar { width: 4px; }
+    .chat-body::-webkit-scrollbar-track { background: transparent; }
+    .chat-body::-webkit-scrollbar-thumb { background: var(--rule); border-radius: 4px; }
+  </style>
+</head>
+<body class="antialiased">
+
+<!-- ── Navigation ── -->
+<header id="header" class="sticky top-0 z-50">
+  <nav class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+    <div style="font-family:'DM Serif Display',serif;font-size:1.3rem;color:var(--dark);">Sarthak Jain</div>
+    <div class="hidden md:flex gap-8">
+      <a href="#hero" class="nav-link text-sm font-medium text-gray-600">Home</a>
+      <a href="#skills" class="nav-link text-sm font-medium text-gray-600">Skills</a>
+      <a href="#projects" class="nav-link text-sm font-medium text-gray-600">Projects</a>
+      <a href="#education" class="nav-link text-sm font-medium text-gray-600">Education</a>
+      <a href="contact.html" class="hero-btn hero-btn-primary text-sm py-2 px-5">Contact</a>
+    </div>
+    <button id="menu-btn" class="md:hidden text-gray-700">
+      <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+    </button>
+  </nav>
+  <div id="mobile-menu" class="hidden md:hidden px-6 pb-4 bg-white border-t border-gray-100">
+    <a href="#hero" class="block py-2 text-sm text-gray-700 nav-link">Home</a>
+    <a href="#skills" class="block py-2 text-sm text-gray-700 nav-link">Skills</a>
+    <a href="#projects" class="block py-2 text-sm text-gray-700 nav-link">Projects</a>
+    <a href="#education" class="block py-2 text-sm text-gray-700 nav-link">Education</a>
+    <a href="contact.html" class="block py-2 text-sm font-medium" style="color:var(--accent)">Contact</a>
+  </div>
+</header>
+
+<!-- ── Hero ── -->
+<section id="hero">
+  <div class="hero-grid"></div>
+  <div class="max-w-5xl mx-auto px-6 py-20 relative z-10 w-full">
+    <div class="hero-tag">B.Tech CSE-AIML · AKTU · 2026</div>
+    <h1 class="hero-name">Sarthak<br><span>Jain</span></h1>
+    <p class="hero-sub mb-10">AI/ML enthusiast building intelligent tools — from resume analysers to voice assistants. Passionate about Python, data, and turning ideas into working software.</p>
+    <div class="flex flex-wrap gap-3 mb-16">
+      <a href="mailto:jainn.sarthak777@gmail.com" class="hero-btn hero-btn-primary">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 7 10-7"/></svg>
+        Email Me
+      </a>
+      <a href="https://www.linkedin.com/in/sarthakjain077/" target="_blank" class="hero-btn hero-btn-outline">LinkedIn</a>
+      <a href="https://github.com/jainsarthak777" target="_blank" class="hero-btn hero-btn-outline">GitHub</a>
+      <a href="contact.html" class="hero-btn hero-btn-outline">Contact Page</a>
+    </div>
+    <div class="flex flex-wrap items-center gap-8">
+      <div class="hero-stat"><div class="hero-stat-num">2</div><div class="hero-stat-lbl">Projects</div></div>
+      <div class="hero-divider"></div>
+      <div class="hero-stat"><div class="hero-stat-num">3+</div><div class="hero-stat-lbl">Certificates</div></div>
+      <div class="hero-divider"></div>
+      <div class="hero-stat"><div class="hero-stat-num">AWS</div><div class="hero-stat-lbl">Certified</div></div>
+      <div class="hero-divider"></div>
+      <div class="hero-stat"><div class="hero-stat-num">2026</div><div class="hero-stat-lbl">Graduating</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Skills ── -->
+<section id="skills" class="py-24 px-6 bg-white">
+  <div class="max-w-7xl mx-auto">
+    <div class="mb-14">
+      <div class="section-tag">Capabilities</div>
+      <h2 class="section-title">Skills Dashboard</h2>
+    </div>
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+
+      <!-- Bar chart -->
+      <div class="card p-8 lg:col-span-2">
+        <h3 class="text-xl font-medium mb-1" style="color:var(--accent)">Technical Proficiency</h3>
+        <p class="text-sm text-gray-500 mb-6">Languages, libraries, and developer tools</p>
+        <div class="chart-wrap">
+          <canvas id="techChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Radar chart -->
+      <div class="card p-8">
+        <h3 class="text-xl font-medium mb-1" style="color:var(--accent)">Soft Skills</h3>
+        <p class="text-sm text-gray-500 mb-6">Professional strengths radar</p>
+        <div class="chart-wrap">
+          <canvas id="softChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Skill bars -->
+      <div class="card p-8 lg:col-span-3">
+        <h3 class="text-xl font-medium mb-6" style="color:var(--accent)">Library & Tool Depth</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6" id="skill-bars"></div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ── Projects / Experience ── -->
+<section id="projects" class="py-24 px-6" style="background:var(--bg)">
+  <div class="max-w-5xl mx-auto">
+    <div class="mb-14 text-center">
+      <div class="section-tag mx-auto" style="justify-content:center">Work</div>
+      <h2 class="section-title">Projects & Experience</h2>
+      <p class="text-gray-500 mt-3 text-sm">A timeline of builds, hackathons, and certifications</p>
+    </div>
+    <div class="relative">
+      <div class="tl-line hidden md:block"></div>
+      <div id="timeline" class="space-y-16"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Education ── -->
+<section id="education" class="py-24 px-6 bg-white">
+  <div class="max-w-7xl mx-auto">
+    <div class="mb-14">
+      <div class="section-tag">Background</div>
+      <h2 class="section-title">Education & Coursework</h2>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
+      <div class="card p-8">
+        <h3 class="text-xl font-medium mb-6" style="color:var(--accent)">Academic Journey</h3>
+        <div id="edu-list" class="space-y-6"></div>
+      </div>
+      <div class="card p-8">
+        <h3 class="text-xl font-medium mb-2" style="color:var(--accent)">Relevant Coursework</h3>
+        <p class="text-sm text-gray-500 mb-6">Key subjects studied during B.Tech</p>
+        <div class="flex flex-wrap gap-2">
+          <span class="badge">Data Structures</span>
+          <span class="badge">Algorithms Analysis</span>
+          <span class="badge">Database Management</span>
+          <span class="badge">Artificial Intelligence</span>
+          <span class="badge">Systems Programming</span>
+          <span class="badge">Computer Architecture</span>
+        </div>
+        <div class="mt-8">
+          <h4 class="font-medium mb-4 text-gray-700">Academic Contact</h4>
+          <a href="mailto:jainn.sarthak777@gmail.com" class="flex items-center gap-3 text-sm text-gray-600 hover:text-red-700 transition-colors mb-3">
+            <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 7 10-7"/></svg>
+            jainn.sarthak777@gmail.com
+          </a>
+          <a href="tel:+919936465088" class="flex items-center gap-3 text-sm text-gray-600 hover:text-red-700 transition-colors">
+            <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2A19.86 19.86 0 0 1 3.08 5.18 2 2 0 0 1 5.07 3h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11l-1.27 1.27a16 16 0 0 0 6.72 6.72l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            +91 99364 65088
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Footer ── -->
+<footer class="py-10 text-center" style="background:#111110;color:rgba(255,255,255,.35);font-size:.82rem;">
+  <p style="font-family:'DM Mono',monospace;letter-spacing:.06em;">© 2025 SARTHAK JAIN · ALL RIGHTS RESERVED</p>
+</footer>
+
+<!-- ── Chat ── -->
+<div class="chat-bubble" id="chat-bubble">
+  <svg width="22" height="22" fill="none" stroke="white" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+</div>
+<div class="chat-window hidden" id="chat-window">
+  <div class="chat-head">
+    <span>Ask Sarthak's Assistant</span>
+    <button id="close-chat" style="background:none;border:none;cursor:pointer;color:white;">
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+  <div class="chat-body" id="chat-body">
+    <div class="msg msg-bot">
+      Hi! I'm Sarthak's assistant. What would you like to know?
+      <div style="margin-top:8px">
+        <span class="chip" data-q="Who is Sarthak?">Who is Sarthak?</span>
+        <span class="chip" data-q="What are his skills?">Skills</span>
+        <span class="chip" data-q="Tell me about his projects">Projects</span>
+        <span class="chip" data-q="How to contact him?">Contact</span>
+        <span class="chip" data-q="What certificates does he have?">Certificates</span>
+      </div>
+    </div>
+  </div>
+  <div class="chat-foot">
+    <input type="text" id="chat-in" placeholder="Ask anything…">
+    <button id="chat-send">Send</button>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+
+  // ── Data ──────────────────────────────────────────────
+  const techSkills = [
+    { name: 'Python',           val: 88 },
+    { name: 'C',                val: 72 },
+    { name: 'SQL',              val: 70 },
+    { name: 'NumPy / Pandas',   val: 80 },
+    { name: 'Selenium',         val: 65 },
+    { name: 'Power BI',         val: 68 },
+    { name: 'Google Cloud',     val: 60 },
+    { name: 'SpeechRecognition',val: 85 },
+  ];
+
+  const softSkills = {
+    labels: ['Problem Solving', 'Communication', 'Teamwork', 'Self-Learning', 'Creativity', 'Time Mgmt'],
+    data:   [90, 78, 82, 92, 85, 80]
+  };
+
+  const libraryDepth = [
+    { name: 'NumPy',            pct: 80 },
+    { name: 'Pandas',           pct: 78 },
+    { name: 'Matplotlib',       pct: 72 },
+    { name: 'Selenium',         pct: 65 },
+    { name: 'pyttsx3',          pct: 85 },
+    { name: 'SpeechRecognition',pct: 88 },
+  ];
+
+  const timeline = [
+    {
+      date: 'Jan 2025', type: 'Project',
+      title: 'Desktop Voice Assistant',
+      desc: 'Designed and built a voice-controlled desktop assistant using Python. Integrated pyttsx3 for text-to-speech and SpeechRecognition for voice input. Features include opening apps, Google/YouTube search, sending emails, and time/date reporting. Built continuous listening with command parsing for seamless interaction.',
+      tags: ['Python', 'pyttsx3', 'SpeechRecognition']
+    },
+    {
+      date: 'June 2024', type: 'Project',
+      title: 'AI Resume Analyser & Job Recommender',
+      desc: 'An AI-powered tool that uses NLP to extract skills, experience, and education from resumes. Implements ML models to recommend suitable job roles and uses keyword extraction with similarity matching to score resume relevance. Classifies candidates into Data Science, Web Development, or Software Engineering tracks.',
+      tags: ['Python', 'NLP', 'Machine Learning']
+    },
+    {
+      date: 'October 2024', type: 'Hackathon',
+      title: 'T-Hacks 7.0 — N.O.V.A',
+      desc: 'Built N.O.V.A (voice assistant) in a 24-hour hackathon with a 3-member team. Leveraged Python, SpeechRecognition, and pyttsx3 to automate tasks like opening apps, web search, and time/date reporting. Designed, developed, and demoed end-to-end within the hackathon window.',
+      tags: ['Python', 'Team', '24hr Build']
+    },
+    {
+      date: 'December 2024', type: 'Certificate',
+      title: 'Python — Data Structures & Algorithms',
+      desc: 'Completed a focused certification on Python DSA, covering core data structures and algorithmic problem-solving techniques essential for software engineering interviews and real-world coding challenges.',
+      tags: ['Python', 'DSA', 'Certification']
+    },
+    {
+      date: 'December 2023', type: 'Certificate',
+      title: 'Amazon AWS — Cloud Foundations',
+      desc: 'Completed AWS Academy Cloud Foundations. Gained hands-on experience with the AWS Management Console and CLI. Developed ability to identify appropriate AWS services for common business use cases and demonstrated readiness for associate-level AWS certifications.',
+      tags: ['AWS', 'Cloud', 'Certification']
+    },
+  ];
+
+  const education = [
+    {
+      degree: 'B.Tech in CSE-AIML',
+      institution: 'Dr. A.P.J Abdul Kalam Technical University',
+      period: 'Sep 2022 – Jul 2026',
+    },
+  ];
+
+  const cvData = {
+    summary: "Sarthak Jain is a B.Tech CSE-AIML student at AKTU (2022–2026), passionate about AI/ML and Python development. He has built projects like an AI Resume Analyser and a Desktop Voice Assistant, and has earned AWS and DSA certifications.",
+    contact: `Email: <a href="mailto:jainn.sarthak777@gmail.com" style="color:var(--accent)">jainn.sarthak777@gmail.com</a><br>Phone: +91 99364 65088<br>LinkedIn: <a href="https://www.linkedin.com/in/sarthakjain077/" target="_blank" style="color:var(--accent)">sarthakjain077</a><br>GitHub: <a href="https://github.com/jainsarthak777" target="_blank" style="color:var(--accent)">jainsarthak777</a><br>Instagram: <a href="https://www.instagram.com/sarthak_jain077" target="_blank" style="color:var(--accent)">sarthak_jain077</a><br>Telegram: <a href="https://t.me/Sarthak_077" target="_blank" style="color:var(--accent)">Sarthak_077</a>`,
+    skills: "Technical: Python, C, SQL, NumPy, Pandas, Matplotlib, Selenium, pyttsx3, SpeechRecognition, Power BI, Google Cloud, VS Code, Google Colab.",
+    projects: "1) AI Resume Analyser & Job Recommender (2024) — NLP-based resume analysis and ML job recommendations.\n2) Desktop Voice Assistant (2025) — Python voice assistant with speech synthesis and recognition.",
+    certificates: "1) Amazon AWS Cloud Foundations (Dec 2023)\n2) Python Data Structures & Algorithms (Dec 2024)\n3) T-Hacks 7.0 Hackathon participant — built N.O.V.A voice assistant (Oct 2024)"
+  };
+
+  // ── Mobile menu ─────────────────────────────────────
+  document.getElementById('menu-btn').addEventListener('click', () => {
+    document.getElementById('mobile-menu').classList.toggle('hidden');
+  });
+
+  // ── Active nav on scroll ─────────────────────────────
+  const sections = document.querySelectorAll('section[id]');
+  window.addEventListener('scroll', () => {
+    let cur = '';
+    sections.forEach(s => { if (scrollY >= s.offsetTop - 80) cur = s.id; });
+    document.querySelectorAll('.nav-link').forEach(l => {
+      l.classList.toggle('active', l.getAttribute('href') === '#' + cur);
+    });
+  });
+
+  // ── Charts ──────────────────────────────────────────
+  const accent = '#c0392b';
+
+  new Chart(document.getElementById('techChart'), {
+    type: 'bar',
+    data: {
+      labels: techSkills.map(s => s.name),
+      datasets: [{ data: techSkills.map(s => s.val), backgroundColor: accent + 'cc', borderColor: accent, borderWidth: 1, borderRadius: 4 }]
+    },
+    options: {
+      indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ` ${ctx.raw}%` } } },
+      scales: {
+        x: { beginAtZero: true, max: 100, grid: { color: '#f0ede6' }, ticks: { color: '#6b6a64', font: { size: 11 } } },
+        y: { grid: { display: false }, ticks: { color: '#3a3935', font: { size: 12 } } }
+      }
+    }
+  });
+
+  new Chart(document.getElementById('softChart'), {
+    type: 'radar',
+    data: {
+      labels: softSkills.labels,
+      datasets: [{
+        data: softSkills.data,
+        backgroundColor: accent + '30', borderColor: accent,
+        pointBackgroundColor: accent, pointBorderColor: '#fff', pointHoverBackgroundColor: '#fff', pointHoverBorderColor: accent
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        r: {
+          min: 0, max: 100,
+          angleLines: { color: '#e2e0d8' }, grid: { color: '#e2e0d8' },
+          pointLabels: { color: '#3a3935', font: { size: 11 } },
+          ticks: { display: false }
+        }
+      }
+    }
+  });
+
+  // ── Skill bars ───────────────────────────────────────
+  const barsEl = document.getElementById('skill-bars');
+  libraryDepth.forEach(s => {
+    barsEl.innerHTML += `
+      <div>
+        <div class="flex justify-between mb-2 text-sm">
+          <span style="font-weight:500">${s.name}</span>
+          <span style="font-family:'DM Mono',monospace;font-size:.72rem;color:var(--muted)">${s.pct}%</span>
+        </div>
+        <div class="skill-bar-track">
+          <div class="skill-bar-fill" data-pct="${s.pct}"></div>
+        </div>
+      </div>`;
+  });
+
+  // Animate bars on scroll
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.querySelectorAll('.skill-bar-fill').forEach(b => {
+          b.style.width = b.dataset.pct + '%';
+        });
+      }
+    });
+  }, { threshold: 0.3 });
+  observer.observe(barsEl);
+
+  // ── Timeline ─────────────────────────────────────────
+  const tlEl = document.getElementById('timeline');
+  timeline.forEach((item, i) => {
+    const left = i % 2 === 0;
+    const typeColor = { Project: '#c0392b', Hackathon: '#e67e22', Certificate: '#27ae60' }[item.type] || '#6b6a64';
+    tlEl.innerHTML += `
+      <div class="relative flex flex-col md:flex-row items-center">
+        <div class="tl-dot hidden md:block"></div>
+        <div class="card p-7 w-full md:w-[calc(50%-2rem)] ${left ? 'md:mr-auto md:pr-10' : 'md:ml-auto md:pl-10'}">
+          <div class="flex items-center gap-3 mb-3">
+            <span class="tl-type" style="color:${typeColor}">${item.type}</span>
+            <span style="font-family:'DM Mono',monospace;font-size:.65rem;color:var(--muted)">${item.date}</span>
+          </div>
+          <h4 style="font-family:'DM Serif Display',serif;font-size:1.3rem;margin-bottom:.6rem">${item.title}</h4>
+          <p style="font-size:.85rem;color:var(--mid);line-height:1.7;margin-bottom:1rem">${item.desc}</p>
+          <div class="flex flex-wrap gap-2">
+            ${item.tags.map(t => `<span class="badge">${t}</span>`).join('')}
+          </div>
+        </div>
+      </div>`;
+  });
+
+  // ── Education ────────────────────────────────────────
+  const eduEl = document.getElementById('edu-list');
+  education.forEach(e => {
+    eduEl.innerHTML += `
+      <div style="border-left:3px solid var(--accent);padding-left:1rem">
+        <h4 style="font-weight:600;font-size:1rem">${e.degree}</h4>
+        <p style="font-size:.85rem;color:var(--muted);margin:.25rem 0">${e.institution}</p>
+        <p style="font-family:'DM Mono',monospace;font-size:.68rem;color:var(--muted);letter-spacing:.06em">${e.period}</p>
+      </div>`;
+  });
+
+  // ── Chat ─────────────────────────────────────────────
+  const chatBubble = document.getElementById('chat-bubble');
+  const chatWin = document.getElementById('chat-window');
+  const chatBody = document.getElementById('chat-body');
+  const chatIn = document.getElementById('chat-in');
+
+  chatBubble.addEventListener('click', () => chatWin.classList.toggle('hidden'));
+  document.getElementById('close-chat').addEventListener('click', () => chatWin.classList.add('hidden'));
+
+  function addMsg(html, cls) {
+    const d = document.createElement('div');
+    d.className = 'msg ' + cls;
+    d.innerHTML = html;
+    chatBody.appendChild(d);
+    chatBody.scrollTop = chatBody.scrollHeight;
+    return d;
+  }
+
+  chatBody.addEventListener('click', e => {
+    if (e.target.classList.contains('chip')) sendMsg(e.target.dataset.q);
+  });
+
+  async function sendMsg(text) {
+    text = text || chatIn.value.trim();
+    if (!text) return;
+    addMsg(text, 'msg-user');
+    chatIn.value = '';
+    const loading = addMsg('…', 'msg-bot');
+
+    const lc = text.toLowerCase();
+    let reply = '';
+    if (lc.includes('who') || lc.includes('summary') || lc.includes('sarthak')) reply = cvData.summary;
+    else if (lc.includes('contact') || lc.includes('email') || lc.includes('phone') || lc.includes('reach')) reply = cvData.contact;
+    else if (lc.includes('skill') || lc.includes('language') || lc.includes('tech')) reply = cvData.skills;
+    else if (lc.includes('project') || lc.includes('build') || lc.includes('work')) reply = cvData.projects;
+    else if (lc.includes('cert') || lc.includes('aws') || lc.includes('hackathon') || lc.includes('achiev')) reply = cvData.certificates;
+    else {
+      // Fallback: Anthropic API
+      try {
+        const res = await fetch('https://api.anthropic.com/v1/messages', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            model: 'claude-sonnet-4-20250514',
+            max_tokens: 300,
+            system: `You are a friendly assistant on Sarthak Jain's CV website. Answer questions about Sarthak using this info only:\n${JSON.stringify(cvData)}\nKeep answers concise, 2-3 sentences max. If unsure, say so.`,
+            messages: [{ role: 'user', content: text }]
+          })
+        });
+        const data = await res.json();
+        reply = data?.content?.[0]?.text || "I'm not sure about that. Try asking about his skills, projects, or contact details!";
+      } catch {
+        reply = "I can answer questions about Sarthak's skills, projects, and contact info. Try one of the quick chips above!";
+      }
+    }
+    loading.innerHTML = reply;
+  }
+
+  document.getElementById('chat-send').addEventListener('click', () => sendMsg());
+  chatIn.addEventListener('keypress', e => { if (e.key === 'Enter') sendMsg(); });
+
+});
+</script>
+</body>
+</html>
